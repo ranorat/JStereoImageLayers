@@ -4,28 +4,28 @@ cd /d %~dp0
 
 echo %cd%
 
-echo ƒRƒ“ƒpƒCƒ‹
+echo ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«
 javac -Xlint:unchecked -d .\classes .\src\main\java\com\ranorat\app\*.java
 echo;
 
 pause
 
-echo javaÀs
+echo javaå®Ÿè¡Œ
 cd .\classes
 java com.ranorat.app.StereoAdjusterGUI
 echo;
 
 pause
 
-echo jarƒtƒ@ƒCƒ‹ì¬
+echo jarãƒ•ã‚¡ã‚¤ãƒ«ä½œæˆ
 jar cfm ..\jar\JStereoImageLayers.jar .\MANIFEST.MF .\com\ranorat\app\*.class .\resources
 echo;
 
 pause
 
-echo jarƒtƒ@ƒCƒ‹Às
+echo jarãƒ•ã‚¡ã‚¤ãƒ«å®Ÿè¡Œ
 
-rem ƒŒƒCƒ„[‚Ì”‚ÍƒfƒtƒHƒ‹ƒg‚Å3B@Å‘å’l‚Í10‚Ü‚Å‚Å‚·B
+rem ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ•°ã¯ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã§3ã€‚ã€€æœ€å¤§å€¤ã¯10ã¾ã§ã§ã™ã€‚
 java -jar ..\jar\JStereoImageLayers.jar 5
 echo;
 
