@@ -9,9 +9,18 @@ public class StereoLayer {
     private int parallax = 0;
     private int offsetX = 0;
     private int offsetY = 0;
+    private boolean visible = true;
 
     public StereoLayer(int id) {
         this.originalId = id;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 
     public int getOriginalId() { return originalId; }

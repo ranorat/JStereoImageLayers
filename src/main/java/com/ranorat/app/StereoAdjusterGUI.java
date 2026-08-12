@@ -10,7 +10,7 @@ import java.io.IOException;
 
 public class StereoAdjusterGUI extends JFrame {
     // アプリケーションのバージョン定義
-    public static final String VERSION = "v1.0.0";
+    public static final String VERSION = "v1.1.5";
     
     private final int layerCount;
     private final List<StereoLayer> layers = new ArrayList<>();

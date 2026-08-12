@@ -23,9 +23,11 @@ public class StereoCanvasPanel extends JPanel {
 
         int midX = panelW / 2;
 
-        // 1. 純粋な最大画像サイズ算出
+        // 1. 各レイヤーの基準中心サイズ算出 (表示対象のみ)
         int maxImageW = 1, maxImageH = 1;
         for (StereoLayer layer : layers) {
+            if (!layer.isVisible()) continue;
+
             if (layer.getLeftImg() != null) {
                 maxImageW = Math.max(maxImageW, layer.getLeftImg().getWidth());
                 maxImageH = Math.max(maxImageH, layer.getLeftImg().getHeight());
@@ -36,39 +38,68 @@ public class StereoCanvasPanel extends JPanel {
             }
         }
 
-        // 2. 視差拡張ワーク幅算出
+        int cx = maxImageW / 2;
+        int cy = maxImageH / 2;
+
+        // 2. 視差および位置調整(X/Y)も含めた全体の描画可視ワーク領域を算出 (表示対象のみ)
         int minWorkX = 0, maxWorkX = maxImageW;
+        int minWorkY = 0, maxWorkY = maxImageH;
+
         for (StereoLayer layer : layers) {
+            if (!layer.isVisible()) continue;
+
+            // 左画像
+            if (layer.getLeftImg() != null) {
+                int iw = layer.getLeftImg().getWidth(), ih = layer.getLeftImg().getHeight();
+                int x1 = cx - (iw / 2) + layer.getOffsetX();
+                int x2 = x1 + iw;
+                int y1 = cy - (ih / 2) + layer.getOffsetY();
+                int y2 = y1 + ih;
+
+                minWorkX = Math.min(minWorkX, x1);
+                maxWorkX = Math.max(maxWorkX, x2);
+                minWorkY = Math.min(minWorkY, y1);
+                maxWorkY = Math.max(maxWorkY, y2);
+            }
+            // 右画像
             if (layer.getRightImg() != null) {
-                minWorkX = Math.min(minWorkX, layer.getParallax());
-                maxWorkX = Math.max(maxWorkX, maxImageW + layer.getParallax());
+                int iw = layer.getRightImg().getWidth(), ih = layer.getRightImg().getHeight();
+                int x1 = cx - (iw / 2) + layer.getParallax() + layer.getOffsetX();
+                int x2 = x1 + iw;
+                int y1 = cy - (ih / 2) + layer.getOffsetY();
+                int y2 = y1 + ih;
+
+                minWorkX = Math.min(minWorkX, x1);
+                maxWorkX = Math.max(maxWorkX, x2);
+                minWorkY = Math.min(minWorkY, y1);
+                maxWorkY = Math.max(maxWorkY, y2);
             }
         }
-        int totalWorkW = maxWorkX - minWorkX;
 
-        // 3. フィットスケール計算
-        double scale = Math.min((double)(midX - 20) / totalWorkW, (double)(panelH - 80) / maxImageH);
+        int totalWorkW = maxWorkX - minWorkX;
+        int totalWorkH = maxWorkY - minWorkY;
+
+        // 3. フィットスケール計算 (縦横ともに領域内に収まるよう自動スケーリング)
+        double scale = Math.min((double)(midX - 20) / totalWorkW, (double)(panelH - 80) / totalWorkH);
         int finalDrawW = (int) (totalWorkW * scale);
-        int finalDrawH = (int) (maxImageH * scale);
+        int finalDrawH = (int) (totalWorkH * scale);
         
         int leftAreaOffsetX = midX - finalDrawW;
         int rightAreaOffsetX = midX;
         int offsetY = (panelH - finalDrawH) / 2 + 12;
-
-        int alignX = -minWorkX;
-        int canvasCenterX = alignX + maxImageW / 2;
-        int canvasCenterY = maxImageH / 2;
 
         Composite originalComposite = g2d.getComposite();
 
         // 左画像描画（背面から）
         for (int i = layers.size() - 1; i >= 0; i--) {
             StereoLayer layer = layers.get(i);
+            if (!layer.isVisible()) continue;
+
             if (layer.getLeftImg() != null) {
                 g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
                 int iw = layer.getLeftImg().getWidth(), ih = layer.getLeftImg().getHeight();
-                int lx = leftAreaOffsetX + (int) ((canvasCenterX - (iw / 2) + layer.getOffsetX()) * scale);
-                int ly = offsetY + (int) ((canvasCenterY - (ih / 2) + layer.getOffsetY()) * scale);
+                int lx = leftAreaOffsetX + (int) ((cx - (iw / 2) + layer.getOffsetX() - minWorkX) * scale);
+                int ly = offsetY + (int) ((cy - (ih / 2) + layer.getOffsetY() - minWorkY) * scale);
                 g2d.drawImage(layer.getLeftImg(), lx, ly, (int)(iw * scale), (int)(ih * scale), null);
             }
         }
@@ -76,18 +107,20 @@ public class StereoCanvasPanel extends JPanel {
         // 右画像描画（背面から）
         for (int i = layers.size() - 1; i >= 0; i--) {
             StereoLayer layer = layers.get(i);
+            if (!layer.isVisible()) continue;
+
             if (layer.getRightImg() != null) {
                 g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
                 int iw = layer.getRightImg().getWidth(), ih = layer.getRightImg().getHeight();
-                int rx = rightAreaOffsetX + (int) ((canvasCenterX - (iw / 2) + layer.getParallax() + layer.getOffsetX()) * scale);
-                int ry = offsetY + (int) ((canvasCenterY - (ih / 2) + layer.getOffsetY()) * scale);
+                int rx = rightAreaOffsetX + (int) ((cx - (iw / 2) + layer.getParallax() + layer.getOffsetX() - minWorkX) * scale);
+                int ry = offsetY + (int) ((cy - (ih / 2) + layer.getOffsetY() - minWorkY) * scale);
                 g2d.drawImage(layer.getRightImg(), rx, ry, (int)(iw * scale), (int)(ih * scale), null);
             }
         }
 
         g2d.setComposite(originalComposite);
 
-        // ガイド枠
+        // ガイド枠 (全体フィット領域の外枠)
         g2d.setColor(new Color(100, 100, 100, 100));
         g2d.drawRect(leftAreaOffsetX, offsetY, finalDrawW, finalDrawH);
         g2d.drawRect(rightAreaOffsetX, offsetY, finalDrawW, finalDrawH);
