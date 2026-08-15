@@ -31,24 +31,28 @@ public class StereoHistoryManager {
 
     // 全レイヤーのまとめステート
     public static class Snapshot {
-        private final List<LayerState> states;
+        private final List<StereoLayer> snapshots;
 
         public Snapshot(List<StereoLayer> layers) {
-            this.states = new ArrayList<>(layers.size());
-            for (StereoLayer layer : layers) {
-                states.add(new LayerState(
-                    layer.getParallax(),
-                    layer.getOffsetX(),
-                    layer.getOffsetY(),
-                    layer.isVisible()
-                ));
+            this.snapshots = new ArrayList<>();
+            for (StereoLayer l : layers) {
+                this.snapshots.add(l.copy());
             }
         }
 
         public boolean matches(List<StereoLayer> layers) {
-            if (states.size() != layers.size()) return false;
+            if (snapshots.size() != layers.size()) return false;
             for (int i = 0; i < layers.size(); i++) {
-                if (!states.get(i).equalsState(layers.get(i))) {
+                StereoLayer s = snapshots.get(i);
+                StereoLayer l = layers.get(i);
+                // 順序、画像、パラメータ、表示状態が一致するか判定
+                if (s.getOriginalId() != l.getOriginalId() ||
+                    s.getLeftImg() != l.getLeftImg() ||
+                    s.getRightImg() != l.getRightImg() ||
+                    s.getParallax() != l.getParallax() ||
+                    s.getOffsetX() != l.getOffsetX() ||
+                    s.getOffsetY() != l.getOffsetY() ||
+                    s.isVisible() != l.isVisible()) {
                     return false;
                 }
             }
@@ -56,13 +60,9 @@ public class StereoHistoryManager {
         }
 
         public void restore(List<StereoLayer> layers) {
-            for (int i = 0; i < layers.size() && i < states.size(); i++) {
-                LayerState s = states.get(i);
-                StereoLayer layer = layers.get(i);
-                layer.setParallax(s.parallax);
-                layer.setOffsetX(s.offsetX);
-                layer.setOffsetY(s.offsetY);
-                layer.setVisible(s.visible);
+            layers.clear();
+            for (StereoLayer s : snapshots) {
+                layers.add(s.copy());
             }
         }
     }

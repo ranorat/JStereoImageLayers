@@ -65,6 +65,10 @@ public class StereoDragAndDropHandler {
                                 }
                             }
 
+                            // --- 変更点: 初期状態をここで確定させる ---
+                            targetLayer.commitInitialImages();
+                            // ------------------------------------------
+
                             if (sizeMismatch) {
                                 int lw = targetLayer.getLeftImg() != null ? targetLayer.getLeftImg().getWidth() : 0;
                                 int lh = targetLayer.getLeftImg() != null ? targetLayer.getLeftImg().getHeight() : 0;

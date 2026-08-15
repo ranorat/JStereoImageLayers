@@ -55,7 +55,7 @@ public class StereoControlDialog extends JDialog {
         });
         topGlobalPanel.add(globalSwapBtn);
 
-        JButton globalResetBtn = new JButton("【一括】すべてリセット");
+        JButton globalResetBtn = new JButton("【一括】すべて数値を0へ");
         globalResetBtn.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         globalResetBtn.setBackground(new Color(180, 50, 50));
         globalResetBtn.setForeground(Color.WHITE);
@@ -77,8 +77,9 @@ public class StereoControlDialog extends JDialog {
         globalUndoBtn.setEnabled(false);
         globalUndoBtn.addActionListener(e -> {
             historyManager.undo(layers, () -> {
-                onRepaintRequested.run();
+                // 重要: モデルが復元された直後に UI を完全にリフレッシュ
                 refreshControlPanel();
+                onRepaintRequested.run();
                 updateButtonStates();
             });
         });
@@ -88,8 +89,8 @@ public class StereoControlDialog extends JDialog {
         globalRedoBtn.setEnabled(false);
         globalRedoBtn.addActionListener(e -> {
             historyManager.redo(layers, () -> {
-                onRepaintRequested.run();
                 refreshControlPanel();
+                onRepaintRequested.run();
                 updateButtonStates();
             });
         });
@@ -470,6 +471,10 @@ public void refreshControlPanel() {
                 layer.setOffsetX(0);
                 layer.setOffsetY(0);
                 layer.setVisible(true);
+
+                // 改修: ここで初期状態へリセット
+                layer.resetToInitial();
+
                 onRepaintRequested.run();
                 refreshControlPanel();
             });
