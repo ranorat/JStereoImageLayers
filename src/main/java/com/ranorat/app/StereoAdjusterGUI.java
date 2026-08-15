@@ -18,7 +18,7 @@ public class StereoAdjusterGUI extends JFrame {
     private StereoControlDialog controlDialog;
 
     public StereoAdjusterGUI(int numSets) {
-        this.layerCount = Math.max(3, Math.min(10, numSets));
+        this.layerCount = Math.max(3, Math.min(20, numSets));
 
         // タイトルバーにバージョンとセット数を付加
         setTitle("ステレオ画像レイヤーズ (表示ウィンドウ) - セット数: " + layerCount);
