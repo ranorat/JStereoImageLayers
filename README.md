@@ -7,7 +7,14 @@
 ・レイヤー毎に左右の視差ズレを調整できます。奥行と視差設定を行い自然な立体画像に調整できます。  
 
 ●実行方法・環境について  
-・Javaソフトであるため、予めJRE（Java実行環境）のインストールをしてください。  
+・Javaソフトであるため、予めJava実行環境をインストールをしてください。  
+
+　　Microsoft Build of OpenJDK OpenJDK 25.0.4.1 LTS  
+　　ttps://learn.microsoft.com/ja-jp/java/openjdk/download  
+　　・msiファイルをダウンロードし、インストール時に「Set JAVA_HOME」「Add to PATH」に  
+　　　チェックを入れるとパスが自動追加されるので便利らしい。  
+　　　・microsoft-jdk-25.0.4.1-windows-x64.msi  
+
 　　①jarファイルをダブルクリックして実行。  
 　　②プロンプトでjar本体のある階層に移動して下記コマンドで起動  
 　　　cd "jarファイルの存在するフォルダ階層"  
